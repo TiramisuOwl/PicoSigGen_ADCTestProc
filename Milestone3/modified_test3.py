@@ -197,16 +197,14 @@ for i in range(5):
     ### Sawtooth Wave (approximate) - Both DACs - LM ###
     ## Ramp up (DAC_1), read with ADC_0, modulate with carrier and output on DAC_2
     for t in range(0, 256):
-        # Generate DAC_1 value like before (sine wave) - LM
-        sine_val = sin(t * 2 * pi / 256)
-        dac1_val = int(127.5 + 127.5 * sine_val)
-        dac1_set_value(dac1_val)
-        # Carrier is a sawtooth wave with 5 times the frequency of the signal - LM
+        # Generate DAC_1 value like before (sawtooth wave) - LM
+        dac1_set_value(t)
+        # Carrier is a sinusoidal wave with 5 times the frequency of the  signal - LM
         # Modulating to ensure the carrier does not exceed the DAC_2 range (0-255) - LM
-        carrier_val = t*5 % 256
+        carrier_val = sin(t * 10 * pi / 256)
         # Compute first difference and scaled by 1/sampling period
         adc_val = adc_read_scaled(adc0)
         x = adc_val/4096
-        y = x * carrier_val
+        y = x * carrier_val * 127
         dac2_set_value(int(127.5 + y))
         sleep(0.01)

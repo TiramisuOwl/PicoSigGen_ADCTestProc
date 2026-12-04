@@ -70,4 +70,19 @@ def test_adc_channels():
 
 # Run the test
 if __name__ == "__main__":
-    test_adc_channels()
+    choice = input("Do you want to test the ADC channels? (y/n): ")
+    if choice.lower() == 'y':
+        test_adc_channels()
+    else:
+        print("ADC channel test skipped. Setting ADC channels to 0")
+        for ch, adc in enumerate([adc0, adc1, adc2]):
+            dac1_val = 0
+            dac1_set_value(dac1_val)
+            sleep(0.5)  # Leave some time to stabilize
+            # Read ADC value
+            adc_val = adc_read_scaled(adc)
+            sleep(1)  # Time to read value
+            # Calculate expected DAC_1 voltage
+            voltage = 0
+            # LM - This now only prints the last read value
+            print(f"  DAC_1 0x{dac1_val:02X} ({voltage:.2f}V): ADC read = {adc_val} (Expected {dac1_val * 16})")
